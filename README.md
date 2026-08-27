@@ -1,223 +1,262 @@
 # SVGtoTGS
 
-Converte SVG em **custom emoji animado do Telegram** (`.tgs`).
+Turns an SVG into an animated **Telegram custom emoji** (`.tgs`).
 
-Custom emoji, não sticker. A diferença decide tudo o que o programa faz: um
-sticker aparece grande, um custom emoji aparece a **~100×100 px** no meio do
-texto. Um logo detalhado, enquadrado com folga, vira mancha ilegível nesse
-tamanho.
+**English** · [Português](README.pt-BR.md)
 
-**A métrica de sucesso é legibilidade a 100 px, não fidelidade a 512.**
+Custom emoji, not sticker. That difference decides everything the program does:
+a sticker is displayed large, a custom emoji is drawn at about **100×100 px**,
+inline with the text. A detailed logo, framed with generous margins, turns into
+an illegible smudge at that size.
+
+> **The success metric is legibility at 100 px, not fidelity at 512.**
+
+![The window, after converting a logo into a single emoji](docs/img/janela-emoji-unico.png)
 
 ---
 
-## Instalação
+## What it does for you
+
+- **Frames by the real drawing**, not by the viewBox. Empty margin is thrown
+  away, and on the test logo the ink goes from 18% to 40% of the display frame
+  — at no cost in bytes.
+- **Fits inside the 64 KB** the bot demands. When it does not fit, the program
+  escalates: it rounds coordinates, drops outline groups that render nothing at
+  100 px, reduces geometry — and stops at the first step that was enough.
+- **Tells you what that cost.** Every reduction is measured in pixels and
+  reported, so a loss is never silent.
+- **Shows the result at the size it will actually appear**, before you publish
+  anything.
+- **Can split one drawing into a row of emoji**, so it shows up much bigger in
+  the chat.
+
+> **Heads up:** the window, the progress messages and the code are written in
+> **Portuguese** — it is the language of the people this was built for. The
+> command-line flags are English; names in the API are mixed.
+
+## Install
+
+You need **Python 3.11 or newer**.
+
+**1.** Clone this repository — the green **Code** button above gives you the
+URL — and open a terminal inside the folder it created. Then:
 
 ```bash
-pip install -e ".[dev]"
+pip install .
 ```
 
-Uma dependência não vem por pip — o `usvg`, binário Rust que normaliza o SVG:
+**2.** One dependency does not come from pip — `usvg`, the Rust binary that
+normalises the SVG. Install [Rust](https://rustup.rs), then:
 
 ```bash
 cargo install usvg
 ```
 
-Confira tudo de uma vez:
+**3.** Check that everything is in place:
 
 ```bash
-python -m svgtotgs.cli --check
+svgtotgs --check
 ```
 
-Testado em Windows 11 com Python 3.13. Deve rodar em Linux e macOS, mas só o
-Windows foi exercitado em campo.
+```
+ferramentas externas:
+  ok      usvg                 0.48.1
+  ok      lottie_convert.py    0.7.2
+```
 
----
+Tested on Windows 11 with Python 3.13. It should run on Linux and macOS, but
+only Windows has been exercised in the field.
 
-## Uso
+## Using it
 
-### Janela
+### The window
 
 ```bash
-python -m svgtotgs.gui
+svgtotgs-janela
 ```
 
-No Windows, `Converter - Janela.bat` — dá para arrastar uma pasta ou um `.svg`
-para cima dele.
+On Windows, double-click **`Converter - Janela.bat`** — you can also drag a
+folder or an `.svg` straight onto it.
 
-O que a janela tem de melhor é a **prévia a 100 px**: ela desenha o resultado
-com o `rlottie`, a mesma biblioteca que o cliente do Telegram usa, e no mosaico
-põe as peças **encostadas**, como elas vão aparecer numa linha do chat. Ver as
-emendas casarem ali evita publicar o pacote só para descobrir que não casam.
+Pick a folder or a file, press **Converter**, and the result appears at the size
+Telegram will draw it. That preview is the point of the window: it renders with
+`rlottie`, the very library the Telegram client uses, and in a mosaic it places
+the pieces **touching**, exactly as they will sit on one line of chat. Seeing
+the seams line up there replaces publishing the pack and squinting at a phone.
 
-Ela mostra duas faixas: o tamanho real, que é a referência honesta, e uma
-ampliação para inspecionar detalhe.
+It shows two strips: the real size, which is the honest reference, and a
+magnification for inspecting detail.
 
-### Linha de comando
+![The same logo split into three pieces](docs/img/janela-mosaico.png)
+
+### The command line
 
 ```bash
-svgtotgs logos/                    # um emoji por SVG (o padrão)
-svgtotgs logo.svg --split auto     # divide na contagem que a tinta pedir
-svgtotgs logo.svg --split 3        # três peças lado a lado numa linha
-svgtotgs --check                   # confere as ferramentas externas
+svgtotgs logos/                    # one emoji per SVG (the default)
+svgtotgs logo.svg --split auto     # split into the count the ink asks for
+svgtotgs logo.svg --split 3        # three pieces side by side on one line
+svgtotgs --check                   # check the external tools
 ```
 
-Sem instalar o pacote: `python -m svgtotgs.cli ...`
+Without installing the package: `python -m svgtotgs.cli ...`
 
-A saída padrão é `<entrada>/tgs/`, preservando subpastas.
+The default output folder is `<input>/tgs/`, preserving subfolders.
 
-### Dois padrões que talvez surpreendam
+## Three defaults that may surprise you
 
-Ambos vêm **ligados**, e a razão é medida, não gosto:
+All three ship **on**, and the reason is measured, not a matter of taste:
 
-| opção | por quê |
+| option | why |
 |---|---|
-| `--fill` | sem ele, no logo de teste a tinta ocupa **18%** do quadro de 100×100 e fica ilegível. Com ele, 40%. Não custa um byte. |
-| `--shrink` | sem ele, o mesmo logo sai com **101 KB**, e o bot do Telegram rejeita a partir de 64. |
-| `--simplify` | último recurso antes de recusar o arquivo: reduz a geometria ao que se enxerga a 100 px, e **diz quanto isso custou**. |
+| `--fill` | without it, on the test logo the ink covers **18%** of the 100×100 frame and is illegible. With it, 40%. It costs nothing. |
+| `--shrink` | without it, the same logo comes out at **101 KB**, and the Telegram bot rejects anything above 64. |
+| `--simplify` | last resort before refusing the file: reduces the geometry to what is visible at 100 px, and **says what that cost**. |
 
-`--no-fill` e `--no-shrink` devolvem a saída crua.
+`--no-fill`, `--no-shrink` and `--no-simplify` give you the raw output.
 
-### Quando nem o mosaico resolve
+## One emoji, or a row of them
 
-O mosaico se esgota. Num desenho cuja tinta satura a altura do quadro, dividir
-em mais peças **não diminui a maior peça** — as peças extras saem em branco e o
-miolo denso continua caindo inteiro numa delas. Medido num logo de 2,47:1:
-3 peças dão 126,6 KB, 4 dão 121,4, 5 dão 126,6.
+Omitting `--split` produces **a single emoji** per file. That is the default and
+the most used mode; in the window it is the first entry of the menu,
+*"1 emoji (não dividir)"*.
 
-Aí entra a simplificação, e ela escalona: arredonda as coordenadas do SVG e
-reduz os vértices ao que se enxerga a 100 px, subindo de nível só enquanto o
-arquivo não couber com folga. Naquele logo, ela levou a peça de 126,6 KB para
-**59,0 KB** — visualmente indistinguível do original no tamanho de exibição.
+Splitting makes the drawing appear much bigger. In the two screenshots above,
+the same logo goes from **43 px tall** as one emoji to **92 px tall** as three —
+on the same 100 px line of chat.
 
-O programa relata o custo: *"geometria arredondada a 0 casas e reduzida a
-0.5 px de exibição para caber — 20% dos pixels mudaram a 100px"*. É perda
-deliberada, e você fica sabendo. Desligue com `--no-simplify`.
+The catch: the pieces only reassemble **horizontally**. Neighbouring emoji on
+the same line touch; consecutive lines do not, because the gap between them is
+chat background. So the grid is always `n × 1`, and **only a drawing wider than
+it is tall gains size** from the feature.
 
-### Mosaico
+`--split auto` picks the count from the ink's aspect ratio: the smallest one at
+which the drawing becomes limited by height, which is the most apparent size you
+can get. Beyond that the end pieces come out blank — the program measures this
+and warns, telling you which count to use.
 
-As peças só remontam na **horizontal**. Emojis vizinhos na mesma linha
-encostam; linhas consecutivas não, porque o vão entre elas é fundo do chat.
-Por isso a grade é sempre `n × 1`, e **só desenho mais largo que alto ganha
-tamanho** com o recurso.
+Measured on the test logo, whose ink is 2.3:1:
 
-Omitir `--split` produz **um emoji só** por arquivo, que é o padrão e o modo
-mais usado. Na janela isso é a primeira entrada do menu, "1 emoji (não
-dividir)".
-
-`--split auto` escolhe a contagem pelo aspecto da tinta: a menor em que o
-desenho passa a ser limitado pela altura, que é o máximo de tamanho aparente
-possível. Acima disso as peças das pontas saem em branco — o programa mede e
-avisa quando isso acontece, dizendo qual contagem usar.
-
-Medido no logo de teste, cuja tinta é 2,3:1:
-
-| grade | altura da tinta a 100 px | peças úteis |
+| grid | ink height at 100 px | useful pieces |
 |---|---|---|
-| 1 peça | 42 px | 1/1 |
-| 3 peças | **96 px** | **3/3** |
-| 5 peças | 96 px | 3/5 — uma sai com **zero** pixels opacos |
+| 1 piece | 43 px | 1/1 |
+| 3 pieces | **92 px** | **3/3** |
+| 5 pieces | 92 px | 3/5 — one comes out with **zero** opaque pixels |
+
+## When even the mosaic is not enough
+
+The mosaic runs out. On a drawing whose ink saturates the height of the frame,
+splitting into more pieces **does not shrink the largest piece** — the extra
+pieces come out blank and the dense middle still falls whole into one of them.
+Measured on a 2.47:1 logo: 3 pieces give 126.6 KB, 4 give 121.4, 5 give 126.6.
+
+That is where simplification comes in, and it escalates: it rounds the SVG
+coordinates and reduces the vertices to what is visible at 100 px, climbing a
+level only while the file still does not fit with room to spare. On that logo it
+took the piece from 126.6 KB to **59.0 KB** — visually indistinguishable from
+the original at display size.
+
+The program reports the cost: *"geometria arredondada a 0 casas e reduzida a
+0.5 px de exibição para caber — 20% dos pixels mudaram a 100px"*. It is
+deliberate loss, and you get told about it. Turn it off with `--no-simplify`.
 
 ---
 
-## Arquitetura
+*From here on, this file is for whoever is going to touch the code.*
 
-A fronteira core/UI é inviolável. **Entra um `ConvertOptions`, sai um stream de
-`ConvertEvent`** — CLI, janela e suíte de teste são três consumidores iguais do
-mesmo gerador.
+## How it is built
+
+The core/UI boundary is inviolable. **A `ConvertOptions` goes in, a stream of
+`ConvertEvent` comes out** — CLI, window and test suite are three equal
+consumers of the same generator.
 
 ```python
 from pathlib import Path
 from svgtotgs import ConvertOptions, converter
 
-for ev in converter(Path("logos"), Path("saida"), ConvertOptions(split="auto")):
+for ev in converter(Path("logos"), Path("out"), ConvertOptions(split="auto")):
     if ev.kind == "arquivo":
         print(ev.nome, ev.status, ev.detail)
 ```
 
-| módulo | papel |
+| module | role |
 |---|---|
-| `telegram.py` | as restrições da plataforma, num lugar só |
-| `normalize.py` | SVG → SVG limpo, via `usvg` |
-| `convert.py` | SVG limpo → TGS, via python-lottie |
-| `measure.py` | render, caixa de tinta, diff e as regras duras |
-| `framing.py` | `--fill` com a caixa de tinta verdadeira |
-| `mosaic.py` | `--split`, recorte por peça |
-| `shrink.py` | caber nos 64 KB, escalonando o dano |
-| `simplify.py` | reduzir a geometria quando nada mais faz caber |
-| `pipeline.py` | a orquestração e a fronteira |
-| `cli.py` | tradução de argumento e evento |
-| `gui.py` | a janela e a prévia a 100 px |
+| `telegram.py` | the platform's constraints, in one place |
+| `normalize.py` | SVG → clean SVG, via `usvg` |
+| `convert.py` | clean SVG → TGS, via python-lottie |
+| `measure.py` | render, ink box, diff and the hard rules |
+| `framing.py` | `--fill` using the true ink box |
+| `mosaic.py` | `--split`, per-piece cropping |
+| `shrink.py` | fitting into 64 KB, escalating the damage |
+| `simplify.py` | reducing geometry when nothing else makes it fit |
+| `pipeline.py` | the orchestration and the boundary |
+| `cli.py` | translating arguments and events |
+| `gui.py` | the window and the 100 px preview |
 
-`cli.py` e `gui.py` são consumidores irmãos: nenhum dos dois contém lógica de
-conversão, e um teste falha se `gui.py` passar a conter.
+`cli.py` and `gui.py` are sibling consumers: neither contains conversion logic,
+and a test fails if `gui.py` ever starts to.
 
-### Quatro ferramentas, quatro papéis
+### Four tools, four roles
 
-| papel | quem | por quê |
+| role | who | why |
 |---|---|---|
-| normalizador | `usvg` | resolve CSS, `<use>`, herança e transforms **por especificação** |
-| conversor | `python-lottie` | o único conversor SVG→Lottie maduro |
-| árbitro | `rlottie` | é a biblioteca que o **próprio Telegram** usa para desenhar |
-| gabarito | `resvg` | desenha o SVG de origem pela espec — é o que permite dizer que uma conversão está *certa*, não só que difere de outra |
+| normaliser | `usvg` | resolves CSS, `<use>`, inheritance and transforms **by specification** |
+| converter | `python-lottie` | the only mature SVG→Lottie converter |
+| arbiter | `rlottie` | it is the library **Telegram itself** uses to draw |
+| reference | `resvg` | draws the source SVG by the spec — that is what lets you say a conversion is *right*, not merely that it differs from another |
 
-A escolha do `usvg` saiu de medição sobre um corpus de 11 fixtures: ele empata
-com o normalizador anterior — 543 linhas de regex sobre o texto do SVG — em 8
-casos e **ganha em 3**, onde aquele tinha bugs reais em gradiente, bloco
-`<style>` e `style=` inline.
+Choosing `usvg` came out of measurement over a corpus of 11 fixtures: it ties
+with the previous normaliser — 543 lines of regex over the SVG text — on 8 cases
+and **wins on 3**, where that one had real bugs in gradients, `<style>` blocks
+and inline `style=`.
 
-> Comentários no código citam **"a v1"**: é essa versão anterior do conversor,
-> que não está publicada. Os números que aparecem junto — 101,8 KB, 754 grupos
-> de contorno, 18% do quadro — foram medidos nela, e ficaram registrados porque
-> cada um custou uma rodada de publicar no Telegram e olhar no celular.
+> Comments in the code mention **"a v1"**: that is the previous version of the
+> converter, which is not published. The numbers next to them — 101.8 KB, 754
+> outline groups, 18% of the frame — were measured on it, and were written down
+> because each one cost a round of publishing to Telegram and looking at a
+> phone.
 
----
-
-## Testes
+## Tests
 
 ```bash
-pytest                    # tudo
-pytest -m "not lento"     # sem o logo real de 300 KB
+pip install -e ".[dev]"
+pytest                    # 239 tests
+pytest -m "not lento"     # without the real 300 KB logo
 ```
 
-A suíte renderiza cada saída no tamanho de exibição e a compara com o SVG de
-origem desenhado pelo `resvg`. Sem esse gabarito um harness só consegue dizer
-que duas saídas diferem, nunca qual das duas está certa.
+The suite renders every output at display size and compares it against the
+source SVG drawn by `resvg`. Without that reference render, a harness can only
+say that two outputs differ, never which of the two is right.
 
-O corpus tem um arquivo **por sintoma** — bloco `<style>`, `<use>` com case
-mismatch, gradiente, herança de grupo, arte de traço, formas implícitas,
-viewBox decimal, e os dois aspectos que decidem se o mosaico ajuda.
-`tools/make_corpus.py` é a fonte da verdade sobre o que cada um contém e por
-que existe; um teste falha se algum deles for editado à mão.
+The corpus has one file **per symptom** — a `<style>` block, `<use>` with a case
+mismatch, gradients, group inheritance, art made of strokes, implicit shapes, a
+decimal viewBox, and the two aspect ratios that decide whether the mosaic helps
+at all. `tools/make_corpus.py` is the source of truth about what each one
+contains and why it exists; a test fails if any of them is edited by hand.
 
 ```
-svgtotgs/          o pacote
+svgtotgs/          the package
 tests/
-  fixtures/        o corpus
+  fixtures/        the corpus
   test_*.py
 tools/
-  make_corpus.py   gera o corpus
+  make_corpus.py   generates the corpus
 ```
 
----
-
-## Licença
+## License
 
 [AGPL-3.0-or-later](LICENSE).
 
-Não é escolha estética: `svgtotgs/mosaic.py` **importa o python-lottie em
-processo** para medir a caixa de cada forma, e o python-lottie é AGPLv3+.
-Importar uma biblioteca copyleft forte dentro do processo faz deste projeto
-trabalho derivado. Usá-lo apenas por subprocesso permitiria uma licença
-permissiva, mas custaria o recorte por peça do mosaico.
+Not an aesthetic choice: `svgtotgs/mosaic.py` **imports python-lottie
+in-process** to measure each shape's bounding box, and python-lottie is AGPLv3+.
+Importing a strong copyleft library inside the process makes this project a
+derivative work. Using it only through a subprocess would allow a permissive
+license, but it would cost the mosaic's per-piece cropping.
 
----
+## Working rules
 
-## Regras de trabalho
-
-1. Uma variável por rodada de teste.
-2. Todo fato de campo vira comentário no código, **com a medição junto**.
-3. Nenhum experimento validado só no olho. Se o harness não consegue medir, o
-   harness é que precisa crescer.
-4. A fronteira core/UI é inviolável.
-5. Otimize para 100 px.
+1. One variable per test round.
+2. Every field fact becomes a comment in the code, **with the measurement**.
+3. No experiment validated by eye alone. If the harness cannot measure it, it is
+   the harness that needs to grow.
+4. The core/UI boundary is inviolable.
+5. Optimise for 100 px.
