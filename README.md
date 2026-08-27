@@ -56,7 +56,7 @@ ampliação para inspecionar detalhe.
 ### Linha de comando
 
 ```bash
-svgtotgs logos/                    # converte a pasta com os padrões
+svgtotgs logos/                    # um emoji por SVG (o padrão)
 svgtotgs logo.svg --split auto     # divide na contagem que a tinta pedir
 svgtotgs logo.svg --split 3        # três peças lado a lado numa linha
 svgtotgs --check                   # confere as ferramentas externas
@@ -100,6 +100,10 @@ As peças só remontam na **horizontal**. Emojis vizinhos na mesma linha
 encostam; linhas consecutivas não, porque o vão entre elas é fundo do chat.
 Por isso a grade é sempre `n × 1`, e **só desenho mais largo que alto ganha
 tamanho** com o recurso.
+
+Omitir `--split` produz **um emoji só** por arquivo, que é o padrão e o modo
+mais usado. Na janela isso é a primeira entrada do menu, "1 emoji (não
+dividir)".
 
 `--split auto` escolhe a contagem pelo aspecto da tinta: a menor em que o
 desenho passa a ser limitado pela altura, que é o máximo de tamanho aparente

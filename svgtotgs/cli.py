@@ -34,7 +34,7 @@ Use --no-fill / --no-shrink / --no-simplify para a saída crua.
 
 EPILOGO = """\
 exemplos:
-  svgtotgs logos/                    converte a pasta com os padrões
+  svgtotgs logos/                    um emoji por SVG (o padrão)
   svgtotgs logo.svg --split auto     divide na contagem que a tinta pedir
   svgtotgs logo.svg --split 3        três peças lado a lado numa linha
   svgtotgs --check                   confere as ferramentas externas
@@ -74,6 +74,7 @@ def montar_parser() -> argparse.ArgumentParser:
     g.add_argument("--split", default="", metavar="N",
                    help="divide em N peças que se encaixam lado a lado numa "
                         "linha do chat, deixando o emoji aparecer bem maior. "
+                        "OMITIR produz um emoji só, que é o padrão. "
                         "'auto' escolhe a contagem pelo aspecto da tinta. "
                         "Grade explicita ('3x1') também é aceita, mas com "
                         "mais de uma linha o mosaico não remonta")

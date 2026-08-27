@@ -19,6 +19,12 @@ from svgtotgs.options import ConvertOptions
 tk = pytest.importorskip("tkinter")
 
 
+def _rotulo_de(valor: str) -> str:
+    """O rótulo que o usuário clica para obter este valor de split."""
+    from svgtotgs import gui
+    return next(r for r, v in gui.PECAS if v == valor)
+
+
 @pytest.fixture(scope="session")
 def tk_raiz():
     """
@@ -68,10 +74,46 @@ def test_janela_nasce_com_os_padroes_do_core(janela):
     assert janela.keep_outlines.get() == padrao.keep_outlines
 
 
+def test_todo_modo_de_divisao_tem_rotulo_visivel(janela):
+    """
+    Nenhuma opção do menu pode ser uma linha em branco.
+
+    O valor de `split` para "não dividir" é a string vazia, e a primeira
+    versão desta janela mandava esse valor direto para o Combobox. No menu
+    suspenso ele aparecia como uma linha vazia: o modo mais usado do programa
+    -- e o padrão dele -- parecia não existir, e quem tivesse escolhido um
+    mosaico não tinha o que clicar para voltar a um emoji só.
+    """
+    from svgtotgs import gui
+
+    for rotulo, _valor in gui.PECAS:
+        assert rotulo.strip(), "opção sem rótulo visível no menu"
+        assert len(rotulo.strip()) > 2, f"rótulo cifrado demais: {rotulo!r}"
+
+
+def test_emoji_unico_e_o_padrao_e_da_para_voltar_a_ele(janela):
+    """
+    Converter um SVG num emoji só é o modo padrão, e tem de ser alcançável.
+
+    Este teste falha tanto se o padrão deixar de ser emoji único quanto se o
+    caminho de volta sumir do menu depois de escolher um mosaico.
+    """
+    from svgtotgs import gui
+
+    assert janela._opcoes().split == "", "a janela não abre em emoji único"
+
+    janela.pecas.set(_rotulo_de("4"))
+    assert janela._opcoes().split == "4"
+
+    janela.pecas.set(_rotulo_de(""))
+    assert janela._opcoes().split == "", "não dá para voltar a um emoji só"
+    assert janela._opcoes().mosaico == ""
+
+
 def test_janela_traduz_controles_em_opcoes(janela):
     janela.fill.set(False)
     janela.shrink.set(False)
-    janela.split.set("3")
+    janela.pecas.set(_rotulo_de("3"))
     janela.keep_outlines.set(True)
 
     o = janela._opcoes()
@@ -136,7 +178,7 @@ def test_previa_mostra_o_mosaico_montado(janela, tmp_path):
 
     janela.entrada.set(str(FIXTURES / "me05-logo.svg"))
     janela.saida.set(str(tmp_path))
-    janela.split.set("3")
+    janela.pecas.set(_rotulo_de("3"))
     janela._converter()
 
     limite = time.time() + 300

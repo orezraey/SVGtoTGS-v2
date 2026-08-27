@@ -46,6 +46,22 @@ LARGURA_PREVIA = 700
 
 FUNDO_XADREZ = ("#e8e8e8", "#f8f8f8")
 
+# Rótulo visível -> valor de ConvertOptions.split.
+#
+# O "não dividir" PRECISA de rótulo próprio. Na primeira versão desta janela
+# ele era a string vazia, e no menu suspenso isso aparecia como uma linha em
+# branco: o modo mais usado do programa -- e o padrão dele -- parecia não
+# existir, e quem quisesse voltar para um emoji só não tinha o que clicar.
+PECAS = (
+    ("1 emoji (não dividir)", ""),
+    ("Automático", "auto"),
+    ("2 emojis", "2"),
+    ("3 emojis", "3"),
+    ("4 emojis", "4"),
+    ("5 emojis", "5"),
+    ("6 emojis", "6"),
+)
+
 
 class Janela:
     def __init__(self, raiz: tk.Tk):
@@ -124,19 +140,19 @@ class Janela:
         ttk.Checkbutton(caixa, variable=self.center,
                         text="Centralizar").pack(anchor="w")
 
-        caixa = ttk.LabelFrame(pai, text="Mosaico", padding=8)
+        caixa = ttk.LabelFrame(pai, text="Divisão em peças", padding=8)
         caixa.pack(fill="x", pady=(10, 0))
-        self.split = tk.StringVar(value="")
+        self.pecas = tk.StringVar(value=PECAS[0][0])
         linha = ttk.Frame(caixa)
         linha.pack(fill="x")
-        ttk.Label(linha, text="Peças:").pack(side="left")
-        ttk.Combobox(linha, textvariable=self.split, width=8,
-                     values=["", "auto", "2", "3", "4", "5", "6"],
+        ttk.Label(linha, text="Sair como:").pack(side="left")
+        ttk.Combobox(linha, textvariable=self.pecas, width=20,
+                     values=[rotulo for rotulo, _ in PECAS],
                      state="readonly").pack(side="left", padx=6)
         ttk.Label(caixa, foreground="#666", wraplength=260, justify="left",
-                  text="As peças só remontam na HORIZONTAL: linhas "
-                       "consecutivas não encostam no chat. 'auto' escolhe a "
-                       "contagem pelo aspecto da tinta.").pack(
+                  text="Um emoji só é o padrão. Dividir faz o desenho aparecer "
+                       "maior, mas as peças só remontam na HORIZONTAL: linhas "
+                       "consecutivas não encostam no chat.").pack(
             anchor="w", pady=(4, 0))
 
         caixa = ttk.LabelFrame(pai, text="Tamanho", padding=8)
@@ -252,12 +268,16 @@ class Janela:
     # Conversão
     # ------------------------------------------------------------------
 
+    def _split_escolhido(self) -> str:
+        """O rótulo escolhido, traduzido no valor que o core entende."""
+        return dict(PECAS).get(self.pecas.get(), "")
+
     def _opcoes(self) -> ConvertOptions:
         """A única coisa que esta camada decide: argumento -> opção."""
         return ConvertOptions(
             center=self.center.get(),
             fill=self.fill.get(),
-            split=self.split.get(),
+            split=self._split_escolhido(),
             shrink=self.shrink.get(),
             simplify=self.simplify.get(),
             keep_outlines=self.keep_outlines.get(),
