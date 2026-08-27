@@ -1,0 +1,42 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # O usvg eh um binario Rust e nao vem por pip. Compilar leva minutos,
+      # entao o cache guarda o executavel pronto entre execucoes.
+      - name: cache do usvg
+        id: cache-usvg
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/usvg
+          key: usvg-0.48.1-${{ runner.os }}
+
+      - name: instalar usvg
+        if: steps.cache-usvg.outputs.cache-hit != 'true'
+        run: cargo install usvg --version 0.48.1 --locked
+
+      - name: instalar o pacote
+        run: pip install -e ".[dev]"
+
+      - name: conferir as ferramentas externas
+        run: python -m svgtotgs.cli --check
+
+      # Os testes da janela pulam sozinhos quando nao ha display nem tkinter --
+      # o resto da suite nao depende de interface.
+      - name: rodar a suite
+        run: pytest -q

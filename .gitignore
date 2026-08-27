@@ -1,0 +1,47 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# --- Testes ---------------------------------------------------------------
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- Saidas de conversao --------------------------------------------------
+# A pasta padrao de saida do conversor eh <entrada>/tgs.
+tgs/
+*.tgs
+
+# --- Notas internas -------------------------------------------------------
+# Documentos de trabalho: ficam no disco, nao no repositorio. Registram por
+# que as decisoes foram tomadas -- o resumo do que interessa a quem chega de
+# fora esta no README.
+BRIEFING-V2.md
+SPIKE-MARCO-0.md
+
+# Codigo da pesquisa que escolheu o normalizador (Marco 0). Cumpriu o papel
+# dele e nao faz parte do produto.
+spike/
+spike-out/
+
+# Comparador com a versao anterior do conversor: so roda para quem tem
+# aquele repositorio em disco, entao nao cabe num repositorio publico.
+tools/comparar_v1.py
+
+# --- Publicacao -----------------------------------------------------------
+# Contem o token do bot do Telegram. Nunca versionar.
+config.json
+
+# --- Sistema --------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/

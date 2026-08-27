@@ -1,0 +1,18 @@
+# Normaliza fim de linha: LF no repositorio, nativo no disco de trabalho.
+* text=auto
+
+*.py    text eol=lf
+*.toml  text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.svg   text eol=lf
+
+# Os .bat sao executados pelo cmd.exe do Windows, que exige CRLF.
+*.bat   text eol=crlf
+
+# Binarios: nunca mexer.
+*.tgs   binary
+*.png   binary
+
+# O logo de teste eh grande e denso; um diff dele nao ajuda ninguem.
+tests/fixtures/me05-logo.svg -diff
