@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="300" height="100">
+  <rect x="10" y="10" width="80" height="80" style="fill: #e63946"/>
+  <rect x="110" y="10" width="80" height="80"
+        style="fill:#1d3557;stroke:#2a9d8f;stroke-width:6"/>
+  <!-- passe 7: fill="None" (com N maiusculo, saída de ferramenta Python) e
+       raio em porcentagem. Ambos quebram ou pintam errado sem normalizar. -->
+  <rect x="210" y="10" width="80" height="80" fill="None" stroke="#7209b7"
+        stroke-width="6" rx="10%" ry="10%"/>
+</svg>

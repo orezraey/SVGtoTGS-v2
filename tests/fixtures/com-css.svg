@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="300" height="100">
+  <style>
+    .quente { fill: #e63946; }
+    .fria   { fill: #1d3557; }
+    rect.borda { stroke: #2a9d8f; stroke-width: 6; }
+    #destaque { fill: #e9c46a; }
+  </style>
+  <rect class="quente" x="10" y="10" width="80" height="80"/>
+  <rect class="fria borda" x="110" y="10" width="80" height="80"/>
+  <circle id="destaque" cx="250" cy="50" r="40"/>
+</svg>

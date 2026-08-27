@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="300" height="100">
+  <!-- herdam do grupo: tem de sair VERMELHO, não preto. Este é o fixture
+       que prova a ordem herdar-antes-de-preencher: se o passe de fill padrão
+       correr primeiro, os dois saem pretos. -->
+  <g fill="#e63946">
+    <rect x="10" y="10" width="60" height="80"/>
+    <rect x="80" y="10" width="60" height="80"/>
+    <!-- fill próprio ganha do grupo: sai AZUL -->
+    <rect x="150" y="10" width="60" height="80" fill="#1d3557"/>
+  </g>
+  <!-- fora de qualquer grupo e sem fill: o default do SVG é preto -->
+  <rect x="220" y="10" width="60" height="80"/>
+</svg>

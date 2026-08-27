@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.00 0.00 301.37 100.82" width="301.37pt" height="100.82pt">
+  <!-- Dimensão decimal na precomp faz o @Stickers rejeitar o
+       TGS como "tipo inválido". Isolado aqui para que o assert pegue o
+       sintoma sem depender do logo de 300 KB. -->
+  <rect x="10" y="10" width="120" height="80" fill="#e63946"/>
+  <circle cx="230" cy="50" r="40" fill="#1d3557"/>
+</svg>

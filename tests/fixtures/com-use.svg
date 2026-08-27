@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 100" width="300" height="100">
+  <defs>
+    <rect id="o" x="0" y="0" width="60" height="60" fill="#e63946"/>
+    <circle id="bolha" cx="30" cy="30" r="30" fill="#1d3557"/>
+  </defs>
+  <!-- referência normal -->
+  <use xlink:href="#bolha" x="10" y="20"/>
+  <!-- case mismatch: o id é "o" minusculo, a referência usa "O" maiusculo.
+       Vetorizadores produzem isso; sem conserto o elemento fica invisível. -->
+  <use xlink:href="#O" x="110" y="20"/>
+  <!-- órfão de verdade: não existe alvo. Tem de ser removido sem derrubar
+       o parser, não "consertado". -->
+  <use xlink:href="#não-existe" x="210" y="20"/>
+  <rect x="210" y="20" width="60" height="60" fill="#2a9d8f"/>
+</svg>

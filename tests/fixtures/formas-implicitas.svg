@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="300" height="100">
+  <!-- cx/cy ausentes: o default do SVG é 0. O importador do lottie le sem
+       default e quebra a conversão inteira com KeyError. -->
+  <circle r="40" fill="#e63946"/>
+  <ellipse rx="50" ry="30" fill="#1d3557" transform="translate(150 50)"/>
+  <!-- x/y ausentes: default 0 -->
+  <rect width="60" height="40" fill="#2a9d8f" transform="translate(230 30)"/>
+  <line x1="10" y1="95" x2="290" y2="95" stroke="#7209b7" stroke-width="6"/>
+</svg>
