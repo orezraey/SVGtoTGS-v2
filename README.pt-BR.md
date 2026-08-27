@@ -34,8 +34,7 @@ tamanho.
 
 Você precisa de **Python 3.11 ou mais novo**.
 
-**1.** Clone este repositório — o botão verde **Code** aí em cima dá a URL —
-e abra um terminal dentro da pasta que ele criou. Então:
+**1.** Clone o repositório, abra um terminal na pasta dele e instale:
 
 ```bash
 pip install .

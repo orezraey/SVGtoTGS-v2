@@ -38,8 +38,7 @@ an illegible smudge at that size.
 
 You need **Python 3.11 or newer**.
 
-**1.** Clone this repository — the green **Code** button above gives you the
-URL — and open a terminal inside the folder it created. Then:
+**1.** Clone the repository, open a terminal in its folder and install:
 
 ```bash
 pip install .
